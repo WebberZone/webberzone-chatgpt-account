@@ -14,7 +14,7 @@
  * Plugin Name: WebberZone ChatGPT Account
  * Plugin URI:  https://github.com/WebberZone/webberzone-chatgpt-account/
  * Description: Use your ChatGPT subscription for text and image generation in the WordPress AI Client, signing in with a device code instead of an OpenAI API key.
- * Version:     1.0.5
+ * Version:     1.1.0
  * Author:      WebberZone
  * Author URI:  https://webberzone.com
  * License:     GPL-2.0+
@@ -24,6 +24,7 @@
  * Requires at least: 7.0
  * Requires Plugins: ai-provider-for-openai
  * GitHub Plugin URI: https://github.com/WebberZone/webberzone-chatgpt-account/
+ * Update URI:  https://github.com/WebberZone/webberzone-chatgpt-account
  */
 
 namespace WebberZone\ChatGPT_Account;
@@ -41,7 +42,7 @@ if ( ! defined( 'WPINC' ) ) {
  * @since 1.0.0
  */
 if ( ! defined( 'WZCGA_VERSION' ) ) {
-	define( 'WZCGA_VERSION', '1.0.5' );
+	define( 'WZCGA_VERSION', '1.1.0' );
 }
 
 /**
@@ -96,6 +97,28 @@ function autoload( $class_name ) {
 	}
 }
 spl_autoload_register( __NAMESPACE__ . '\autoload' );
+
+if ( apply_filters( 'wzcga_enable_update_checks', true ) && is_readable( __DIR__ . '/vendor/autoload.php' ) ) {
+	require_once __DIR__ . '/vendor/autoload.php';
+	$update_checker = \YahnisElsts\PluginUpdateChecker\v6\PucFactory::buildUpdateChecker(
+		'https://github.com/WebberZone/webberzone-chatgpt-account',
+		__FILE__,
+		'webberzone-chatgpt-account'
+	);
+	$github_api     = $update_checker->getVcsApi();
+	if ( method_exists( $github_api, 'enableReleaseAssets' ) ) {
+		$github_api->enableReleaseAssets(
+			'/^webberzone-chatgpt-account\.zip$/',
+			$github_api::REQUIRE_RELEASE_ASSETS
+		);
+	}
+	add_filter(
+		'puc_vcs_update_detection_strategies-webberzone-chatgpt-account',
+		static function ( $strategies ) {
+			return array_intersect_key( $strategies, array( 'latest_release' => true ) );
+		}
+	);
+}
 
 /**
  * Checks that the WordPress AI Client and a compatible AI Provider for OpenAI are loaded.

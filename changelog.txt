@@ -1,5 +1,14 @@
 == Changelog ==
 
+= 1.1.0 =
+
+Release date: 1 December 2026
+
+**Added**
+
+* WordPress can check for and install updates from GitHub releases.
+* ChatGPT image requests support widescreen 16:9 and vertical 9:16 aspect ratios.
+
 = 1.0.5 =
 
 Release date: 24 November 2026

@@ -263,7 +263,10 @@ class Model_Directory implements ModelMetadataDirectoryInterface {
 					MediaOrientationEnum::portrait(),
 				)
 			),
-			new SupportedOption( OptionEnum::outputMediaAspectRatio(), array( '1:1', '3:2', '2:3' ) ),
+			new SupportedOption(
+				OptionEnum::outputMediaAspectRatio(),
+				array_merge( array( '1:1', '3:2', '2:3' ), array_keys( Image_Generation_Model::WIDESCREEN_SIZES ) )
+			),
 			new SupportedOption( OptionEnum::customOptions() ),
 		);
 		return new ModelMetadata( self::IMAGE_MODEL, 'GPT Image 2', array( CapabilityEnum::imageGeneration() ), $options );

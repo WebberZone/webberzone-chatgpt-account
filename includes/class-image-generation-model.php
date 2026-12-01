@@ -8,6 +8,7 @@
 namespace WebberZone\ChatGPT_Account;
 
 use WordPress\AiClient\Common\Exception\InvalidArgumentException;
+use WordPress\AiClient\Files\Enums\MediaOrientationEnum;
 use WordPress\AiClient\Providers\Http\DTO\Request;
 use WordPress\AiClient\Providers\Http\Enums\HttpMethodEnum;
 use WordPress\AiClient\Results\DTO\GenerativeAiResult;
@@ -32,6 +33,11 @@ class Image_Generation_Model extends OpenAiImageGenerationModel {
 	 * @var string[]
 	 */
 	const ALLOWED_PARAMS = array( 'prompt', 'model', 'n', 'quality', 'size', 'background' );
+
+	const WIDESCREEN_SIZES = array(
+		'16:9' => '1536x864',
+		'9:16' => '864x1536',
+	);
 
 	/**
 	 * {@inheritDoc}
@@ -62,6 +68,18 @@ class Image_Generation_Model extends OpenAiImageGenerationModel {
 			'size'    => 'auto',
 		);
 		return $params;
+	}
+
+	/**
+	 * {@inheritDoc}
+	 *
+	 * @since 1.1.0
+	 *
+	 * @param MediaOrientationEnum|null $orientation Desired image orientation.
+	 * @param string|null               $aspect_ratio  Desired image aspect ratio.
+	 */
+	protected function prepareSizeParam( ?MediaOrientationEnum $orientation, ?string $aspect_ratio ): string {
+		return self::WIDESCREEN_SIZES[ $aspect_ratio ] ?? parent::prepareSizeParam( $orientation, $aspect_ratio );
 	}
 
 	/**
